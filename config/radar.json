@@ -1,0 +1,20 @@
+{
+  "_leia_me": "Radar de notícias da carteira. 'busca' é o texto procurado no Google News para cada ação (use aspas para nomes compostos e OR para alternativas; evite palavras ambíguas, como 'Vale' sozinho, 'Localiza' (também é verbo) ou 'Gerdau' sozinho (patrocina times e torneios)). 'dias' = quantos dias para trás buscar. 'fontes_ignoradas' = sites que não interessam (ex.: só cotação, sem notícia).",
+  "dias": 14,
+  "maximo_por_acao": 40,
+  "buscas": {
+    "PETR4": "Petrobras OR PETR4",
+    "VALE3": "\"mineradora Vale\" OR VALE3 OR \"Vale S.A.\"",
+    "ITUB4": "\"Itaú Unibanco\" OR ITUB4",
+    "BBAS3": "\"Banco do Brasil\" OR BBAS3",
+    "ABEV3": "Ambev OR ABEV3",
+    "WEGE3": "WEG OR WEGE3",
+    "EMBJ3": "Embraer OR EMBJ3",
+    "EQTL3": "\"Equatorial Energia\" OR EQTL3",
+    "SBSP3": "Sabesp OR SBSP3",
+    "RADL3": "\"RD Saúde\" OR \"Raia Drogasil\" OR RADL3",
+    "RENT3": "RENT3 OR \"locadora Localiza\" OR \"Localiza&Co\" OR \"Localiza Rent a Car\"",
+    "GGBR4": "GGBR4 OR \"siderúrgica Gerdau\" OR \"Gerdau aço\" OR \"ações da Gerdau\""
+  },
+  "fontes_ignoradas": []
+}
