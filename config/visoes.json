@@ -12,7 +12,7 @@
       "diferenca_vs_equilibrio": -0.08,
       "confianca": 0.3,
       "data": "2026-12-07",
-      "justificativa": "Valuation da Embraer (projeto leitor-resultados, decisão de 07/12/2026: neutro com viés negativo). O valor esperado (US$ 14,30) ficou 16% abaixo do preço (US$ 17,08). Supondo que metade dessa diferença se corrija por ano, a ação renderia cerca de 8 pontos percentuais por ano abaixo do equilíbrio. Confiança baixa (30%) porque a conclusão depende do risco-país: com metade dele, o preço fica justo.",
+      "justificativa": "Valuation da Embraer (projeto leitor-resultados, decisão de 07/12/2026: neutro com viés negativo). O valor esperado (US$ 14,30) ficou 16% abaixo do preço (US$ 17,08). Supondo que metade dessa diferença se corrija por ano, a ação renderia cerca de 8 pontos percentuais por ano abaixo do equilíbrio. Confiança baixa (30%) porque a conclusão depende do risco-país: com metade dele, o preço fica justo. Efeito na carteira (07/12/2026): com o prêmio de 7,3%, a visão reduz o retorno esperado da Embraer de 3,0% para 0,6% acima do CDI e zera o peso dela na carteira de melhor risco/retorno. Decisão do analista: manter assim (preferiu ficar fora da ação a manter uma posição reduzida).",
       "fonte": "github.com/nunes144/leitor-resultados, decisao/decisao_embraer.json",
       "ativa": true
     }

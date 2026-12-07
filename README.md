@@ -37,7 +37,7 @@ a interface. As duas partes só conversam por arquivos JSON, então cada uma pod
 | 2 | Fronteira eficiente e as três carteiras | feita |
 | 3 | Risco mais robusto (covariância de Ledoit-Wolf) | feita |
 | 4 | Backtest das três carteiras contra o Ibovespa e os pesos iguais | feita |
-| 5 | Black-Litterman: retornos esperados com as visões do analista | |
+| 5 | Black-Litterman: retornos esperados com as visões do analista | feita |
 | 6 | Radar de notícias por ação | |
 | 7 | Painel da carteira (página em JavaScript) | |
 
@@ -122,3 +122,40 @@ automático de que nenhum peso usa dados do futuro):
   sobrevivência (ações escolhidas com o conhecimento de hoje); a comparação justa é contra os pesos iguais.
 - Com 11,6 anos de dados, o erro de estimativa do Sharpe é de cerca de 0,3: as diferenças entre as
   carteiras não são estatisticamente significativas.
+
+## Black-Litterman (Fase 5)
+
+```powershell
+python src/black_litterman.py     # carteira de hoje com o equilíbrio e as visões de config/visoes.json
+python src/backtest_bl.py         # backtest com Black-Litterman e uma visão sistemática de momento
+```
+
+**A ideia.** Em vez da média do último ano, o retorno esperado parte de um equilíbrio: os retornos que fariam
+a carteira de referência (pesos iguais) ser a melhor possível, pi = delta x S x w_ref. A aversão ao risco
+(delta) é calibrada para que a referência renda 7,3% ao ano acima do CDI (prêmio de risco de 4,20% mais
+risco-país de 3,10%, os mesmos dados de mercado do valuation da Embraer no projeto
+[leitor-resultados](https://github.com/nunes144/leitor-resultados)). Sobre o equilíbrio entram as visões do
+analista, cada uma com uma confiança; a fórmula de Black-Litterman combina os dois.
+
+**A visão sobre a Embraer.** O valuation do primeiro projeto concluiu que o preço estava 16% acima do valor
+esperado ("neutro, com viés negativo"). Ela virou uma visão de −8 pontos por ano em relação ao equilíbrio,
+com confiança de 30%: o retorno esperado da Embraer cai de 3,0% para 0,6% acima do CDI e o peso dela na
+carteira de melhor risco/retorno vai a zero (as outras ações ficam entre 8,7% e 9,6%). Na Fase 2, a média
+do último ano mandava pôr o máximo (20%) em Embraer; agora a carteira reflete a análise do analista.
+
+**Backtest (as visões de hoje não existiam no passado, então o teste usa uma visão de momento, calculada em
+cada mês só com o passado; parâmetros fixados antes de rodar):**
+
+| Carteira | Sharpe | Giro a.a. | Ações (média) |
+|---|---|---|---|
+| Melhor risco/retorno com a média histórica (Fase 4) | 0,47 | 194% | 6,3 |
+| Pesos iguais | 0,53 | 40% | 12,0 |
+| **Black-Litterman + momento** | **0,56** | **76%** | **11,9** |
+| Maior retorno (Fase 4) | 0,65 | 196% | 5,0 |
+
+**Conclusão.** O Black-Litterman resolve o problema da carteira de melhor risco/retorno: com o mesmo objetivo,
+o Sharpe sobe de 0,47 para 0,56, o giro cai de 194% para 76% ao ano e a carteira passa de 6 para 12 ações.
+Contra os pesos iguais, porém, o ganho é pequeno e está dentro da margem de erro; intensificar a visão de
+momento (sensibilidade) não melhorou o resultado. Neste universo de 12 ações, nada bateu os pesos iguais de
+forma convincente: o valor do Black-Litterman está em incorporar com disciplina as visões do analista sem
+abrir mão da diversificação.
