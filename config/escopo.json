@@ -1,5 +1,5 @@
 {
-  "_leia_me": "Escopo do assistente de carteira: as SUAS escolhas. Os scripts leem tudo daqui; para mudar uma regra, edite este arquivo e rode de novo. Percentuais em fração (0.20 = 20%). 'codigos_antigos' lista os códigos que a ação usou antes, para juntar o histórico.",
+  "_leia_me": "Escopo do assistente de carteira: as SUAS escolhas. Os scripts leem tudo daqui; para mudar uma regra, edite este arquivo e rode de novo. Percentuais em fração (0.20 = 20%). 'codigos_antigos' lista os códigos que a ação usou antes, para juntar o histórico. 'estimador_covariancia': 'ledoit_wolf' ou 'amostral' (Fase 3: com 12 ações e um ano de dados, os dois dão resultados parecidos; Ledoit-Wolf foi um pouco mais estável).",
   "moeda": "BRL",
   "acoes": [
     {"codigo": "PETR4", "empresa": "Petrobras", "setor": "Petróleo e gás", "codigos_antigos": []},
@@ -26,7 +26,8 @@
     "peso_maximo": 0.20,
     "rebalanceamento": "mensal",
     "janela_estimativa_dias_uteis": 252,
-    "custo_transacao": 0.001
+    "custo_transacao": 0.001,
+    "estimador_covariancia": "ledoit_wolf"
   },
   "carteiras": {
     "menor_risco": "minimiza a volatilidade",
