@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistente de Carteira</title>
+  <link rel="stylesheet" href="estilo.css">
+  <!-- Biblioteca de gráficos (Chart.js). Os dados vêm de dados.js, gerado por src/exportar_painel.py. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="dados.js"></script>
+  <script src="painel.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="topo">
+      <h1>Assistente de Carteira</h1>
+      <p class="sub">12 ações da B3 · três carteiras · Black-Litterman · radar de notícias com IA conferida</p>
+    </div>
+    <nav>
+      <a href="#hoje">Carteiras de hoje</a>
+      <a href="#bl">Black-Litterman</a>
+      <a href="#backtest">Backtest</a>
+      <a href="#radar">Radar</a>
+      <a href="#conferencias">Conferências</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="sem-dados" class="aviso erro" hidden>
+      Não encontrei os dados. No terminal, na pasta do projeto, rode <code>python src/exportar_painel.py</code>
+      e abra esta página de novo.
+    </div>
+    <div id="avisos"></div>
+
+    <section id="hoje">
+      <h2>Carteiras de hoje</h2>
+      <p class="nota" id="hoje-nota"></p>
+      <div class="cards" id="cards-carteiras"></div>
+      <div class="grafico"><canvas id="grafico-fronteira"></canvas></div>
+      <h3>Pesos de cada carteira</h3>
+      <div class="tabela-rolavel"><table id="tabela-pesos"></table></div>
+    </section>
+
+    <section id="bl">
+      <h2>Black-Litterman: equilíbrio + visões do analista</h2>
+      <p class="nota" id="bl-nota"></p>
+      <div id="visoes"></div>
+      <div class="tabela-rolavel"><table id="tabela-bl"></table></div>
+    </section>
+
+    <section id="backtest">
+      <h2>Backtest: como as carteiras teriam se saído</h2>
+      <p class="nota" id="backtest-nota"></p>
+      <div class="grafico alto"><canvas id="grafico-backtest"></canvas></div>
+      <p class="dica">Clique nos nomes da legenda para esconder ou mostrar cada linha. Escala logarítmica.</p>
+      <div class="tabela-rolavel"><table id="tabela-medidas"></table></div>
+      <h3>Retorno de cada ano</h3>
+      <div class="tabela-rolavel"><table id="tabela-anual"></table></div>
+    </section>
+
+    <section id="radar">
+      <h2>Radar de notícias</h2>
+      <p class="nota" id="radar-nota"></p>
+      <div class="tabela-rolavel"><table id="tabela-radar"></table></div>
+      <p class="dica">Clique em uma ação para ver os fatos que entraram no saldo.</p>
+    </section>
+
+    <section id="conferencias">
+      <h2>Conferências</h2>
+      <ul id="lista-conferencias"></ul>
+    </section>
+  </main>
+
+  <footer>
+    Projeto de estudo. Nada aqui é recomendação de investimento.
+    A IA sugere, o código confere, o analista decide.
+  </footer>
+</body>
+</html>

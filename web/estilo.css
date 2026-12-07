@@ -1,0 +1,103 @@
+/* Painel do assistente de carteira: aparência. */
+:root {
+  --fundo: #f6f7f9;
+  --cartao: #ffffff;
+  --texto: #1d2733;
+  --suave: #5f6b7a;
+  --linha: #e2e6eb;
+  --azul: #1f4e79;
+  --verde: #2e7d32;
+  --vermelho: #c62828;
+  --amarelo: #fff4d6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+header {
+  background: var(--azul);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topo { max-width: 1100px; margin: 0 auto; padding: 18px 20px 6px; }
+h1 { margin: 0; font-size: 22px; }
+.sub { margin: 2px 0 0; opacity: 0.85; font-size: 13px; }
+nav { max-width: 1100px; margin: 0 auto; padding: 4px 14px 10px; display: flex; flex-wrap: wrap; gap: 4px; }
+nav a { color: #fff; text-decoration: none; padding: 4px 8px; border-radius: 6px; font-size: 14px; }
+nav a:hover { background: rgba(255, 255, 255, 0.15); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 10px 20px 40px; }
+
+section {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin: 18px 0;
+  scroll-margin-top: 135px;
+}
+h2 { margin: 0 0 6px; font-size: 19px; color: var(--azul); }
+h3 { margin: 22px 0 8px; font-size: 16px; }
+.nota { color: var(--suave); margin: 0 0 14px; }
+.dica { color: var(--suave); font-size: 13px; margin: 6px 0 14px; }
+code { background: #eef1f4; padding: 1px 5px; border-radius: 4px; }
+
+.aviso { border-radius: 8px; padding: 10px 14px; margin: 12px 0; border: 1px solid; }
+.aviso.erro { background: #fdecea; border-color: #f5c2bd; }
+.aviso.atencao { background: var(--amarelo); border-color: #f0d68a; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.card { border: 1px solid var(--linha); border-top: 5px solid var(--suave); border-radius: 8px; padding: 12px 14px; }
+.card h3 { margin: 0 0 4px; }
+.card .explica { color: var(--suave); font-size: 13px; margin: 0 0 8px; min-height: 40px; }
+.card .medida { display: flex; justify-content: space-between; border-top: 1px dashed var(--linha); padding: 3px 0; }
+.card .medida b { font-variant-numeric: tabular-nums; }
+
+.grafico { position: relative; height: 380px; margin: 10px 0; }
+.grafico.alto { height: 440px; }
+
+.tabela-rolavel { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--linha); text-align: right; white-space: nowrap; }
+th { background: #f0f3f6; font-weight: 600; position: sticky; top: 0; }
+th:first-child, td:first-child { text-align: left; }
+td.texto { text-align: left; white-space: normal; }
+tr.destaque td { background: var(--amarelo); }
+tr.clicavel { cursor: pointer; }
+tr.clicavel:hover td { background: #f3f7fb; }
+.empresa { color: var(--suave); font-size: 12px; margin-left: 6px; }
+.positivo { color: var(--verde); }
+.negativo { color: var(--vermelho); }
+
+.barra { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; width: 100%; }
+.barra span.trilho { display: inline-block; width: 60px; height: 8px; background: #edf0f3; border-radius: 4px; overflow: hidden; }
+.barra span.cheio { display: block; height: 100%; }
+
+.selo { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.selo.revisar { background: #fdecea; color: var(--vermelho); }
+.selo.considerar { background: #e8f0fb; color: var(--azul); }
+
+.visao { border-left: 4px solid var(--azul); background: #f7f9fc; padding: 10px 14px; margin: 0 0 14px; border-radius: 0 8px 8px 0; }
+.visao p { margin: 4px 0; }
+.visao .fonte { color: var(--suave); font-size: 13px; }
+
+.detalhe td { background: #fafbfc; text-align: left; white-space: normal; }
+.detalhe ul { margin: 4px 0; padding-left: 18px; }
+.detalhe li { margin: 4px 0; }
+.detalhe .meta { color: var(--suave); font-size: 13px; }
+
+#lista-conferencias li { margin: 4px 0; }
+.ok { color: var(--verde); font-weight: 600; }
+
+footer { text-align: center; color: var(--suave); font-size: 13px; padding: 10px 20px 30px; }
+#tabela-radar th:last-child { text-align: left; }
