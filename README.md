@@ -9,6 +9,8 @@ Ferramenta em Python que monta e compara três carteiras de ações da B3:
 As três são pontos da mesma curva, a **fronteira eficiente**. O projeto mostra as três, testa como
 teriam se saído no passado (backtest fora da amostra) e deixa a escolha para o analista.
 
+**Painel publicado:** https://nunes144.github.io/assistente-carteira/web/
+
 > Projeto de estudo. Nada aqui é recomendação de investimento.
 
 ## Como o projeto é dividido
@@ -16,10 +18,11 @@ teriam se saído no passado (backtest fora da amostra) e deixa a escolha para o 
 | Parte | Linguagem | O que faz |
 |---|---|---|
 | Motor (`src/`) | Python | baixa e confere os dados, calcula as carteiras, a fronteira e o backtest, e grava os resultados em JSON |
-| Painel (`web/`) | JavaScript | página interativa que lê esses JSON e mostra a fronteira, as três carteiras e o backtest |
+| Painel (`web/`) | JavaScript | página interativa que mostra as carteiras, o Black-Litterman, o backtest e o radar de notícias |
 
 Cada linguagem faz o que faz melhor: Python, as contas (com as bibliotecas que o mercado usa); JavaScript,
-a interface. As duas partes só conversam por arquivos JSON, então cada uma pode ser testada sozinha.
+a interface. As duas partes só conversam por arquivos de dados (os JSON de `outputs/`, reunidos em
+`web/dados.js`), então cada uma pode ser testada sozinha.
 
 ## Regras do projeto
 
@@ -39,7 +42,7 @@ a interface. As duas partes só conversam por arquivos JSON, então cada uma pod
 | 4 | Backtest das três carteiras contra o Ibovespa e os pesos iguais | feita |
 | 5 | Black-Litterman: retornos esperados com as visões do analista | feita |
 | 6 | Radar de notícias por ação, com triagem por IA conferida pelo código | feita |
-| 7 | Painel da carteira (página em JavaScript) | |
+| 7 | Painel da carteira (página em JavaScript), publicado no GitHub Pages | feita |
 
 ## Escopo (Fase 0)
 
@@ -207,3 +210,36 @@ rebaixamento pela Moody's, noticiado ao longo de 4 dias), e a ação já tinha c
 **Limitações.** A IA lê só o título; juntar repetições só no mesmo dia não resolve histórias que duram
 vários dias (caso da Moody's); o saldo usa poucas notícias e oscila bastante. O radar aponta para onde
 olhar; quem lê os fatos e decide é o analista.
+
+## Painel (Fase 7)
+
+```powershell
+python src/exportar_painel.py     # confere os resultados e junta tudo em web/dados.js
+start web\index.html              # abre o painel no navegador
+```
+
+**Como as duas partes conversam.** O navegador não deixa uma página aberta do computador ler outros arquivos.
+Por isso, o exportador junta os resultados de `outputs/` e as configurações em `web/dados.js`, e a página
+carrega esse arquivo. Antes de gravar, o exportador confere se as conferências de cada fase deram OK, se o
+teste de não olhar o futuro passou e se os pesos de cada carteira somam 100%; se algo falhar, ele não grava.
+
+**O que o painel mostra.**
+- **Carteiras de hoje:** a fronteira eficiente com as 12 ações e as três carteiras, e os pesos de cada uma.
+- **Black-Litterman:** a visão do analista com a justificativa, o retorno esperado de cada ação (histórico,
+  equilíbrio e com visões) e as carteiras resultantes.
+- **Backtest:** quanto R$ 1 teria virado desde 2015 em cada carteira (as linhas podem ser ligadas e
+  desligadas), com Sharpe, pior queda, giro e o retorno de cada ano.
+- **Radar:** saldo, z e alerta de cada ação; clicando, os fatos que entraram no saldo, com os links.
+- **Conferências:** o resultado de cada teste e a data de cada arquivo.
+
+**Decisões de projeto.**
+- **O JavaScript não refaz contas.** Ele só formata e desenha; assim um número do painel nunca diverge do
+  número do motor.
+- **Texto de fora entra como texto.** Títulos de notícias e justificativas são inseridos como texto, nunca
+  como HTML, para que um título malicioso não vire código na página.
+- **O painel avisa quando um resultado está velho.** Se uma configuração (`escopo.json` ou `visoes.json`) foi
+  alterada depois do último cálculo, aparece um aviso com o comando que precisa ser rodado.
+
+**Publicação.** O painel está no GitHub Pages. O `web/dados.js` é uma foto dos resultados na data em que foi
+gerado (a página mostra a data de cada um). Para atualizar: rodar os scripts, o exportador e fazer um novo
+commit do `web/dados.js`.
