@@ -8,9 +8,11 @@ Para cada notícia nova (data/radar/noticias_novas.json), a IA (Gemini) diz:
 O código confere tudo: a ação existe no escopo? os valores são válidos? o trecho está mesmo no título?
 Classificação que não passa na conferência fica registrada, mas não entra nos alertas.
 
-Alertas. Para cada ação, soma as notícias dos últimos N dias (alta = 2 pontos, media = 1; positivo soma,
-negativo subtrai). Como o noticiário de empresas é quase sempre mais positivo que negativo (comunicados,
-expansão, prêmios), o saldo bruto não basta: cada ação é comparada com as outras (z = quantos desvios-padrão
+Alertas. Para cada ação, soma os FATOS dos últimos N dias (alta = 2 pontos, media = 1; positivo soma,
+negativo subtrai). Um fato é o conjunto das reportagens da mesma ação, no mesmo dia e com o mesmo efeito:
+quando 20 sites repetem o mesmo anúncio, ele conta uma vez só (com a maior relevância entre elas).
+Como o noticiário de empresas é quase sempre mais positivo que negativo (comunicados, expansão, prêmios),
+o saldo bruto não basta: cada ação é comparada com as outras (z = quantos desvios-padrão
 o saldo dela está acima ou abaixo da média das 12). É coerente com as visões do Black-Litterman, que também
 são relativas ("acima ou abaixo do equilíbrio").
   - ação COM visão (config/visoes.json): se as notícias estão bem mais a favor (ou contra) do que as das
@@ -50,8 +52,8 @@ Responda SOMENTE com uma lista JSON, um objeto por notícia, com os campos:
   "acao": o código da ação afetada (uma só, a principal) ou null se não afeta nenhuma;
   "relevancia": "alta" (muda lucros, risco ou valor da empresa: resultados, contratos grandes, regulação,
      rebaixamento, guidance, fusões, processos relevantes), "media" (pode influenciar, mas é incerto),
-     "baixa" (pouco efeito) ou "irrelevante" (patrocínio, evento, nota social, cotação do dia sem motivo,
-     notícia de outra empresa ou de nome parecido);
+     "baixa" (pouco efeito; inclui dividendos e JCP de rotina, que já estão no preço) ou "irrelevante"
+     (patrocínio, evento, nota social, cotação do dia sem motivo, notícia de outra empresa ou de nome parecido);
   "efeito": "positivo", "negativo" ou "neutro", para o retorno esperado da ação;
   "trecho": as palavras do título que justificam a classificação, COPIADAS EXATAMENTE do título;
   "motivo": uma frase curta em português.
@@ -108,14 +110,22 @@ def conferir(item, noticia, acoes):
 
 
 def alertas(classificadas, acoes, visoes, dias):
-    """Saldo de notícias por ação, comparado com as outras ações (z), e alertas de revisão."""
+    """Saldo de fatos por ação, comparado com as outras ações (z), e alertas de revisão."""
     limite = (date.today() - timedelta(days=dias)).isoformat()
-    sinal = {"positivo": 1, "negativo": -1, "neutro": 0}
-    validas, saldos = {}, {}
+    sinal = {"positivo": 1, "negativo": -1}
+    fatos, reportagens, saldos = {}, {}, {}
     for a in acoes:
-        validas[a] = [c for c in classificadas if c["acao"] == a and c["conferida"]
-                      and (c["data"] or "") >= limite and c["relevancia"] in ("alta", "media")]
-        saldos[a] = sum(PONTOS[c["relevancia"]] * sinal[c["efeito"]] for c in validas[a])
+        validas = [c for c in classificadas if c["acao"] == a and c["conferida"] and c["efeito"] in sinal
+                   and (c["data"] or "") >= limite and c["relevancia"] in ("alta", "media")]
+        grupos = {}
+        for c in validas:
+            grupos.setdefault((c["data"] or "", c["efeito"]), []).append(c)
+        fatos[a] = []
+        for itens in grupos.values():
+            itens.sort(key=lambda c: -PONTOS[c["relevancia"]])
+            fatos[a].append(dict(itens[0], repeticoes=len(itens) - 1))
+        reportagens[a] = len(validas)
+        saldos[a] = sum(PONTOS[f["relevancia"]] * sinal[f["efeito"]] for f in fatos[a])
     valores = list(saldos.values())
     media = sum(valores) / len(valores)
     desvio = (sum((v - media) ** 2 for v in valores) / (len(valores) - 1)) ** 0.5 or 1.0
@@ -130,10 +140,9 @@ def alertas(classificadas, acoes, visoes, dias):
                 alerta = "REVISAR: as notícias recentes vão contra a sua visão"
         elif abs(z) >= Z_CONSIDERAR:
             alerta = f"CONSIDERAR uma visão {'positiva' if z > 0 else 'negativa'}"
-        resumo[a] = {"saldo": saldos[a], "z": round(z, 2), "alta": sum(c["relevancia"] == "alta" for c in validas[a]),
-                     "media": sum(c["relevancia"] == "media" for c in validas[a]),
+        resumo[a] = {"saldo": saldos[a], "z": round(z, 2), "fatos": len(fatos[a]), "reportagens": reportagens[a],
                      "visao": None if visao is None else visao["diferenca_vs_equilibrio"], "alerta": alerta,
-                     "noticias": sorted(validas[a], key=lambda c: (-PONTOS[c["relevancia"]], c["data"] or ""))[:6]}
+                     "noticias": sorted(fatos[a], key=lambda c: (-PONTOS[c["relevancia"]], c["data"] or ""))[:8]}
     return resumo, media
 
 
@@ -190,23 +199,26 @@ def main():
     resumo, media = alertas(historico, acoes, visoes, config["dias"])
     pendentes_restantes = len([n for n in novas if n["id"] not in {c["id"] for c in historico}])
     linhas = [f"# Radar da carteira ({date.today().isoformat()}, últimos {config['dias']} dias)", "",
-              "Saldo: soma das notícias de relevância alta (2 pontos) e média (1), positivas menos negativas. "
+              "Saldo: soma dos fatos de relevância alta (2 pontos) e média (1), positivos menos negativos. "
+              "Um fato = reportagens da mesma ação, no mesmo dia e com o mesmo efeito (repetições contam uma vez). "
               f"z: quantos desvios-padrão o saldo está acima ou abaixo da média das ações ({media:.1f}). "
               "Só entram classificações conferidas (trecho encontrado no título). A IA não altera visões nem pesos.", "",
-              "| Ação | Saldo | z | Alta | Média | Visão atual | Alerta |", "|---|---|---|---|---|---|---|"]
+              "| Ação | Saldo | z | Fatos | Reportagens | Visão atual | Alerta |", "|---|---|---|---|---|---|---|"]
     print(f"\nSaldo médio das ações: {media:.1f}" + (f" | ATENÇÃO: {pendentes_restantes} notícias ainda sem "
           "classificação; rode de novo para completar" if pendentes_restantes else ""))
-    print(f"{'Ação':<7}{'Saldo':>6}{'z':>6}{'Alta':>6}{'Média':>7}  Visão     Alerta")
+    print(f"{'Ação':<7}{'Saldo':>6}{'z':>6}{'Fatos':>7}{'Reportagens':>13}  Visão     Alerta")
     for a, r in resumo.items():
         visao = "—" if r["visao"] is None else f"{r['visao']:+.0%} a.a."
-        print(f"{a:<7}{r['saldo']:>6}{r['z']:>6.1f}{r['alta']:>6}{r['media']:>7}  {visao:<9} {r['alerta'] or ''}")
-        linhas.append(f"| {a} | {r['saldo']} | {r['z']:.1f} | {r['alta']} | {r['media']} | {visao} | {r['alerta'] or ''} |")
+        print(f"{a:<7}{r['saldo']:>6}{r['z']:>6.1f}{r['fatos']:>7}{r['reportagens']:>13}  {visao:<9} {r['alerta'] or ''}")
+        linhas.append(f"| {a} | {r['saldo']} | {r['z']:.1f} | {r['fatos']} | {r['reportagens']} | {visao} | {r['alerta'] or ''} |")
     for a, r in resumo.items():
         if not r["noticias"]:
             continue
         linhas += ["", f"## {a}" + (f" — {r['alerta']}" if r["alerta"] else ""), ""]
         linhas += [f"- **{c['relevancia']}, {c['efeito']}** ({c['data']}, {c['fonte']}): [{c['titulo']}]({c['link']}) "
-                   f"— trecho conferido: \"{c['trecho']}\". {c['motivo'] or ''}" for c in r["noticias"]]
+                   f"— trecho conferido: \"{c['trecho']}\". {c['motivo'] or ''}"
+                   + (f" (+{c['repeticoes']} reportagens do mesmo fato)" if c["repeticoes"] else "")
+                   for c in r["noticias"]]
 
     os.makedirs("outputs", exist_ok=True)
     with open("outputs/radar.md", "w", encoding="utf-8") as arquivo:
