@@ -1,0 +1,20 @@
+{
+  "_leia_me": "SUAS visões sobre as ações, para o Black-Litterman. Cada visão diz quanto você espera que a ação renda, por ano, ACIMA (+) ou ABAIXO (-) do retorno de equilíbrio (o que o 'mercado' implicitamente espera dela), e com que confiança (0 = nenhuma, a visão é ignorada; 1 = certeza total). Toda visão precisa de justificativa e fonte. 'ativa': false desliga a visão sem apagá-la. 'premio_de_risco_referencia': quanto a carteira de referência deve render por ano acima do CDI; a aversão ao risco (delta) é calculada a partir dele.",
+  "parametros": {
+    "carteira_de_referencia": "pesos_iguais",
+    "premio_de_risco_referencia": 0.073,
+    "justificativa_premio": "Prêmio de risco de ações (4,20%) + risco-país do Brasil (3,10%), os mesmos dados de mercado (Damodaran, julho de 2026) usados no valuation da Embraer (projeto leitor-resultados).",
+    "tau": 0.05
+  },
+  "visoes": [
+    {
+      "acao": "EMBJ3",
+      "diferenca_vs_equilibrio": -0.08,
+      "confianca": 0.3,
+      "data": "2026-12-07",
+      "justificativa": "Valuation da Embraer (projeto leitor-resultados, decisão de 07/12/2026: neutro com viés negativo). O valor esperado (US$ 14,30) ficou 16% abaixo do preço (US$ 17,08). Supondo que metade dessa diferença se corrija por ano, a ação renderia cerca de 8 pontos percentuais por ano abaixo do equilíbrio. Confiança baixa (30%) porque a conclusão depende do risco-país: com metade dele, o preço fica justo.",
+      "fonte": "github.com/nunes144/leitor-resultados, decisao/decisao_embraer.json",
+      "ativa": true
+    }
+  ]
+}
