@@ -33,7 +33,7 @@ a interface. As duas partes só conversam por arquivos JSON, então cada uma pod
 | Fase | Conteúdo | Situação |
 |---|---|---|
 | 0 | Escopo: ações, período e regras (`config/escopo.json`) | feita |
-| 1 | Dados: preços da B3 ajustados por proventos, retornos, CDI e Ibovespa | |
+| 1 | Dados: preços da B3 ajustados por proventos, retornos, CDI e Ibovespa | feita |
 | 2 | Fronteira eficiente e as três carteiras | |
 | 3 | Risco mais robusto (covariância de Ledoit-Wolf) | |
 | 4 | Backtest das três carteiras contra o Ibovespa e os pesos iguais | |
@@ -50,3 +50,32 @@ carteira de pesos iguais. Detalhes e justificativas em `config/escopo.json`.
 
 **Limitação conhecida:** as ações foram escolhidas entre as grandes de hoje. Como elas sobreviveram e
 cresceram, o backtest tende a parecer melhor do que seria na época (viés de sobrevivência).
+
+## Dados (Fase 1)
+
+```powershell
+python src/baixar_dados.py        # preços e proventos (Yahoo), Ibovespa e CDI (Banco Central)
+python src/conferir_b3.py         # compara o Yahoo com os arquivos oficiais da B3 (amostra de anos)
+python src/investigar_b3.py 2015  # investiga os dias que não batem
+python src/montar_precos.py       # monta os preços ajustados a partir da B3 (todos os anos)
+python src/calcular_retornos.py   # retornos diários e retrato de cada ativo
+```
+
+| Dado | Fonte |
+|---|---|
+| Preço de fechamento e dias de pregão | **B3**, arquivos oficiais de cotações históricas (COTAHIST) |
+| Ajuste por dividendos e desdobramentos | Yahoo Finance, conferido: o fator só muda em datas de provento |
+| CDI | **Banco Central** (série 12) |
+| Ibovespa | Yahoo Finance (conferido em datas de notícia, ex.: −13,88% em 26/10/2026) |
+
+**Por que os preços vêm da B3 e não do Yahoo.** Comparando dia a dia, o fechamento do Yahoo bate com o
+oficial em 99% a 100% dos dias de 2016 em diante, mas só em 96% (2014) e 91% (2015): nesses anos, o
+Yahoo às vezes traz outro preço do dia (médio, mínimo ou máximo) no lugar do fechamento. Como o backtest
+começa em 2015, os preços passaram a ser montados a partir da B3, usando do Yahoo só o ajuste por
+dividendos. Os dias com variação acima de 25% foram conferidos: todos são eventos reais (março de 2020,
+pandemia; 26/10/2026, dia seguinte ao 2º turno das eleições).
+
+**Primeiro retrato (2014 a nov/2026):** o Ibovespa rendeu 10,5% ao ano com volatilidade de 23,6%, quase o
+mesmo que o CDI (10,2% ao ano, praticamente sem risco). As ações sozinhas oscilam de 26% a 46% ao ano, e a
+correlação média entre elas é 0,35: combiná-las reduz o risco, mas não o elimina. Essas estatísticas usam
+o período inteiro e servem só como retrato; as carteiras do backtest usam apenas o passado de cada data.
