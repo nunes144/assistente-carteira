@@ -38,7 +38,7 @@ a interface. As duas partes só conversam por arquivos JSON, então cada uma pod
 | 3 | Risco mais robusto (covariância de Ledoit-Wolf) | feita |
 | 4 | Backtest das três carteiras contra o Ibovespa e os pesos iguais | feita |
 | 5 | Black-Litterman: retornos esperados com as visões do analista | feita |
-| 6 | Radar de notícias por ação | |
+| 6 | Radar de notícias por ação, com triagem por IA conferida pelo código | feita |
 | 7 | Painel da carteira (página em JavaScript) | |
 
 ## Escopo (Fase 0)
@@ -159,3 +159,51 @@ Contra os pesos iguais, porém, o ganho é pequeno e está dentro da margem de e
 momento (sensibilidade) não melhorou o resultado. Neste universo de 12 ações, nada bateu os pesos iguais de
 forma convincente: o valor do Black-Litterman está em incorporar com disciplina as visões do analista sem
 abrir mão da diversificação.
+
+## Radar de notícias (Fase 6)
+
+```powershell
+python src/coletar_noticias.py    # títulos do Google News dos últimos 14 dias, por ação (config/radar.json)
+$s = Read-Host "Cole sua chave" -AsSecureString
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new("", $s).Password
+python src/triagem_noticias.py    # a IA classifica, o código confere e monta os alertas
+```
+
+A chave da API fica só na sessão do terminal: não aparece na tela, não fica no código e não vai para o Git.
+
+**Como funciona.**
+1. **Coleta (sem IA).** Busca os títulos no Google News, com uma pausa entre as buscas e nova tentativa se o
+   site bloquear. As buscas evitam nomes ambíguos ("Localiza" também é verbo; "Gerdau" aparece em
+   patrocínios esportivos).
+2. **Triagem (IA).** Para cada título, o Gemini diz qual ação ele afeta, a relevância para o retorno esperado
+   (alta, média, baixa ou irrelevante), o efeito (positivo, negativo ou neutro) e o trecho do título que
+   justifica a classificação. Dividendos e JCP de rotina são relevância baixa: já estão no preço.
+3. **Conferência (código).** A ação existe no escopo? Os valores são válidos? O trecho citado está mesmo no
+   título? Classificação que não passa fica registrada, mas não entra nos alertas.
+4. **Fatos, não reportagens.** Reportagens da mesma ação, no mesmo dia e com o mesmo efeito contam como um
+   fato só: quando 20 sites repetem o mesmo anúncio, ele vale uma vez.
+5. **Alertas relativos.** O saldo de cada ação (alta = 2 pontos, média = 1; positivo soma, negativo subtrai)
+   é comparado com o das outras (z, em desvios-padrão). Ação com visão: alerta "revisar" se as notícias vão
+   contra a visão (z de 1 ou mais). Ação sem visão: alerta "considerar uma visão" se ela se destaca (z de 1,5
+   ou mais). A IA nunca altera visões nem pesos.
+
+**Primeira execução (07/12/2026, 446 títulos):** 58 de relevância alta, 62 média, 154 baixa e 172
+irrelevantes; 2 classificações barradas pela conferência do trecho. Alertas: Banco do Brasil e Localiza
+(z = −1,7). A Embraer ficou com z = 0,5: as notícias (entregas e certificações de um lado, tarifaço dos EUA
+do outro) não contrariam a visão negativa.
+
+**Decisão do analista: nenhuma visão nova.** No Banco do Brasil, o alerta foi inflado por um único fato (o
+rebaixamento pela Moody's, noticiado ao longo de 4 dias), e a ação já tinha caído no dia. Na Localiza, o tema
+é real (preços de carros novos em queda aumentam a depreciação da frota) e fica em acompanhamento.
+
+**O que a fase ensinou.**
+- **Repetição não é informação.** Na primeira versão, a RD Saúde teve saldo 63 com 32 reportagens de
+  relevância alta; eram 3 fatos (um JCP, um plano de expansão e uma notícia sobre concorrência).
+- **O noticiário de empresas é otimista.** Com saldos brutos, 10 das 12 ações geravam alerta; comparando as
+  ações entre si, sobraram 2. É a mesma lógica das visões do Black-Litterman, também relativas.
+- **A IA precisa de conferência e de paciência.** A conferência do trecho barra classificações sem base no
+  título; a API às vezes responde "ocupada", e o código espera e tenta de novo (10, 30 e 60 segundos).
+
+**Limitações.** A IA lê só o título; juntar repetições só no mesmo dia não resolve histórias que duram
+vários dias (caso da Moody's); o saldo usa poucas notícias e oscila bastante. O radar aponta para onde
+olhar; quem lê os fatos e decide é o analista.
