@@ -1,0 +1,38 @@
+{
+  "_leia_me": "Escopo do assistente de carteira: as SUAS escolhas. Os scripts leem tudo daqui; para mudar uma regra, edite este arquivo e rode de novo. Percentuais em fração (0.20 = 20%). 'codigos_antigos' lista os códigos que a ação usou antes, para juntar o histórico.",
+  "moeda": "BRL",
+  "acoes": [
+    {"codigo": "PETR4", "empresa": "Petrobras", "setor": "Petróleo e gás", "codigos_antigos": []},
+    {"codigo": "VALE3", "empresa": "Vale", "setor": "Mineração", "codigos_antigos": []},
+    {"codigo": "ITUB4", "empresa": "Itaú Unibanco", "setor": "Bancos", "codigos_antigos": []},
+    {"codigo": "BBAS3", "empresa": "Banco do Brasil", "setor": "Bancos", "codigos_antigos": []},
+    {"codigo": "ABEV3", "empresa": "Ambev", "setor": "Bebidas", "codigos_antigos": []},
+    {"codigo": "WEGE3", "empresa": "WEG", "setor": "Máquinas e equipamentos", "codigos_antigos": []},
+    {"codigo": "EMBJ3", "empresa": "Embraer", "setor": "Aeroespacial e defesa", "codigos_antigos": [{"codigo": "EMBR3", "ate": "2025-10-31"}]},
+    {"codigo": "EQTL3", "empresa": "Equatorial", "setor": "Energia elétrica", "codigos_antigos": []},
+    {"codigo": "SBSP3", "empresa": "Sabesp", "setor": "Saneamento", "codigos_antigos": []},
+    {"codigo": "RADL3", "empresa": "Raia Drogasil", "setor": "Farmácias", "codigos_antigos": []},
+    {"codigo": "RENT3", "empresa": "Localiza", "setor": "Aluguel de carros", "codigos_antigos": []},
+    {"codigo": "GGBR4", "empresa": "Gerdau", "setor": "Siderurgia", "codigos_antigos": []}
+  ],
+  "periodo": {
+    "inicio_dados": "2014-01-01",
+    "inicio_backtest": "2015-01-01",
+    "fim": "2026-11-30"
+  },
+  "regras": {
+    "venda_a_descoberto": false,
+    "peso_minimo": 0.0,
+    "peso_maximo": 0.20,
+    "rebalanceamento": "mensal",
+    "janela_estimativa_dias_uteis": 252,
+    "custo_transacao": 0.001
+  },
+  "carteiras": {
+    "menor_risco": "minimiza a volatilidade",
+    "maior_retorno": "maximiza o retorno esperado, respeitando o peso máximo",
+    "melhor_risco_retorno": "maximiza o índice de Sharpe (retorno acima do CDI por unidade de volatilidade)"
+  },
+  "comparacoes": ["Ibovespa", "pesos iguais"],
+  "taxa_sem_risco": "CDI"
+}
